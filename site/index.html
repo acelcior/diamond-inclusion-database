@@ -3,70 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diamond Inclusion Database</title>
+<title>DIVE: Diamond Inclusion Archive &amp; Exploration</title>
 <meta name="description" content="Mineral inclusions in diamonds from the scientific literature, with the source page and table of every value.">
+<link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/css/tabulator_simple.min.css">
 <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
 <style>
+  /* Theme from the DIVE front-page mockup: greens on white, Georgia headings, Calibri text, square corners. Light only. */
   :root {
-    --bg: #fbfbf9; --panel: #f2f1ec; --alt: #f6f5f1; --text: #1d1d1b; --muted: #66655f;
-    --line: #dddbd3; --accent: #2f5d8a; --accent-text: #fff; --warn: #8a5a00; --warn-bg: #fdf1d8;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #161615; --panel: #1f1f1d; --alt: #1b1b1a; --text: #e8e6df; --muted: #9b998f;
-      --line: #34332f; --accent: #8db7e0; --accent-text: #10151a; --warn: #f0c060; --warn-bg: #3a2d10;
-    }
+    color-scheme: light;
+    --bg: #fff; --panel: #edf5f0; --alt: #f6faf8; --text: #103d32; --muted: #426055;
+    --line: #d4e2db; --accent: #005a43; --accent-text: #fff; --on-dark: #c4e4d3; --line-dark: #3e6b5d;
+    --warn: #8a5a00; --warn-bg: #fdf1d8;
+    --serif: Georgia, "Times New Roman", serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text);
-         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1400px; margin: 0 auto; padding: 24px 24px 60px; }
-  h1 { font-size: 26px; margin: 0 0 4px; }
-  .lede { color: var(--muted); margin: 0 0 16px; max-width: 760px; }
-  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
-  .stat b { font-size: 17px; margin-right: 4px; }
-  details.sources { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
-  details.sources summary { cursor: pointer; font-weight: 600; }
+         font: 16px/1.5 Calibri, Carlito, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 12px 24px 60px; }
+  a { color: var(--accent); }
+  .eyebrow { font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+             color: var(--accent); margin: 0 0 10px; }
+
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px;
+         padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand p { margin: 0; }
+  .brand .name { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .brand .tag { color: var(--muted); }
+  .top nav { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .top nav a { font-weight: 700; text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: center;
+          background: var(--panel); padding: 28px; }
+  h1 { font: 400 clamp(28px, 3.4vw, 46px)/1.15 var(--serif); margin: 0 0 16px; }
+  .lede { color: var(--muted); font-size: 18px; max-width: 34em; margin: 0 0 20px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+  .actions .btn { font-weight: 700; padding: 10px 22px; color: var(--accent); background: var(--panel); border-color: var(--accent); }
+  .actions .btn.primary { color: var(--accent-text); background: var(--accent); }
+  .glance { background: var(--text); color: #fff; padding: 22px 26px; }
+  .glance .eyebrow { color: var(--on-dark); margin-bottom: 12px; }
+  #glance { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-dark); }
+  #glance div { padding: 14px 0; }
+  #glance div:nth-child(odd) { border-right: 1px solid var(--line-dark); padding-right: 16px; }
+  #glance div:nth-child(even) { padding-left: 20px; }
+  #glance div:nth-child(n+3) { border-top: 1px solid var(--line-dark); }
+  #glance b { display: block; font-size: 34px; line-height: 1.1; }
+  #glance span { color: var(--on-dark); }
+
+  .coverage { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 18px 0;
+              border-bottom: 1px solid var(--line); }
+  .coverage .eyebrow { margin: 0; }
+  #coverage { display: contents; }
+  .cov { display: flex; align-items: baseline; gap: 10px; color: var(--muted); }
+  .cov b { font-size: 26px; color: var(--text); }
+  .cov + .cov { border-left: 1px solid var(--line); padding-left: 28px; }
+
+  .sec { font: 400 30px/1.2 var(--serif); margin: 36px 0 4px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 60em; margin: 0 0 16px; }
+  #browse, #about { scroll-margin-top: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--bg);
+          border: 1px solid var(--line); color: var(--muted); text-decoration: none; }
+  .card.tint { background: var(--panel); }
+  .card:hover { border-color: var(--accent); }
+  .card h3 { font-size: 19px; margin: 0; color: var(--text); }
+  .card p { margin: 0 0 8px; }
+  .card span { margin-top: auto; font-weight: 700; color: var(--accent); }
+
+  details.sources { background: var(--panel); border: 1px solid var(--line); padding: 10px 14px; margin-bottom: 20px; }
+  details.sources summary { cursor: pointer; font-weight: 700; }
   .sources ol { margin: 10px 0 4px; padding-left: 22px; }
   .sources li { margin-bottom: 8px; }
   .sources .meta { color: var(--muted); font-size: 13px; }
   .sources .cite-note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-  a { color: var(--accent); }
   .cited { margin: 6px 0 0; } .cited ul { max-height: 260px; overflow: auto; margin: 6px 0; padding-left: 18px; font-size: 13px; }
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 12px 0; }
   .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 12px;
                  font: inherit; color: var(--muted); cursor: pointer; }
-  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
   .toolbar input[type=search] { flex: 1 1 220px; min-width: 0; }
-  input, select, button.btn { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
-                              border-radius: 6px; padding: 6px 10px; }
-  button.btn { cursor: pointer; background: var(--panel); }
-  button.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  input, select, .btn { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+                        border-radius: 0; padding: 6px 10px; }
+  .btn { display: inline-block; cursor: pointer; text-decoration: none; }
+  button.btn { background: var(--panel); }
   label.chk { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-  .colpanel { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
-  .colpanel[hidden] { display: none; }
+  input[type=checkbox] { accent-color: var(--accent); }
+  .colpanel { border: 1px solid var(--line); background: var(--panel); padding: 12px 14px; margin-bottom: 10px; }
   .colpanel .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .colpanel button.btn { background: var(--bg); }
   .colgroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
   .colgroups fieldset { border: 0; margin: 0; padding: 0; }
-  .colgroups legend { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-  .colgroups label { display: block; font-size: 14px; }
-  .count { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
-  .legend { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .colgroups legend { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .colgroups label { display: block; font-size: 15px; }
+  .count { color: var(--muted); font-size: 15px; margin: 4px 0 8px; }
+  .legend { color: var(--muted); font-size: 14px; margin-top: 8px; }
   .na { color: var(--muted); }
-  .amb { color: var(--warn); background: var(--warn-bg); padding: 0 4px; border-radius: 3px; }
+  .amb { color: var(--warn); background: var(--warn-bg); padding: 0 4px; }
   .conf { padding: 0 6px; border-radius: 10px; font-size: 13px; border: 1px solid var(--line); }
   .conf-medium { color: var(--warn); background: var(--warn-bg); }
   .conf-low { color: #fff; background: #b3261e; border-color: #b3261e; }
   /* table theme */
-  .tabulator { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--text); }
+  .tabulator { background: var(--bg); border: 1px solid var(--line); font-size: 15px; color: var(--text); }
   .tabulator .tabulator-header { background: var(--panel); color: var(--text); border-bottom: 1px solid var(--line); }
   .tabulator .tabulator-header .tabulator-col { background: var(--panel); border-right: 1px solid var(--line); }
   .tabulator .tabulator-header .tabulator-col input { background: var(--bg); color: var(--text); border: 1px solid var(--line);
-                                                       border-radius: 4px; padding: 2px 4px; font-size: 13px; }
+                                                       padding: 2px 4px; font-size: 14px; }
   .tabulator .tabulator-tableholder { background: var(--bg); }
   .tabulator-row { background: var(--bg); color: var(--text); border-bottom: 1px solid var(--line); cursor: pointer; }
   .tabulator-row.tabulator-row-even { background: var(--alt); }
@@ -74,30 +119,69 @@
   .tabulator-row .tabulator-cell.tabulator-frozen { background: inherit; }
   @media (hover: hover) { .tabulator-row.tabulator-selectable:hover { background: var(--panel); } }
   .tabulator .tabulator-placeholder span { color: var(--muted); }
-  dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  dialog { border: 1px solid var(--line); background: var(--bg); color: var(--text);
            max-width: 640px; width: calc(100% - 32px); padding: 18px 20px; }
-  dialog::backdrop { background: rgb(0 0 0 / .4); }
-  dialog dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0; font-size: 14px; }
+  dialog::backdrop { background: rgb(16 61 50 / .45); }
+  dialog dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0; font-size: 15px; }
   dialog dt { color: var(--muted); }
   dialog dd { margin: 0; }
-  @media (max-width: 640px) { .wrap { padding: 16px 16px 40px; } h1 { font-size: 22px; } }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding: 20px; } }
+  @media (max-width: 1200px) { .cov + .cov { border-left: 0; padding-left: 0; } }  /* dividers look stray once the row wraps */
+  @media (max-width: 640px) { .wrap { padding: 12px 16px 40px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Diamond Inclusion Database</h1>
-  <p class="lede">Mineral inclusions in diamonds, compiled from the scientific literature. Every value keeps the page and
-    table it came from. This is a work in progress, and more papers are being added.</p>
-  <div class="stats" id="stats"></div>
+  <header class="top">
+    <div class="brand">
+      <img src="logo.png" alt="" width="64" height="57">
+      <div><p class="name">DIVE</p><p class="tag">Diamond Inclusion Archive &amp; Exploration</p></div>
+    </div>
+    <nav aria-label="Main">
+      <a href="#browse">Browse Data</a>
+      <a href="#browse" data-go="view">Build a View</a>
+      <a href="#about">About DIVE</a>
+    </nav>
+  </header>
 
-  <details class="sources">
-    <summary id="sources-title">Sources</summary>
-    <ol id="sources"></ol>
-    <p class="cite-note">If you use these data, please cite the original papers above. Values are as printed in each source;
-      hover over a value or click a row to see exactly where it was printed. This site shows extracted values and citations
-      only, never the papers' text, figures or PDFs; read the papers at their DOI links.</p>
-  </details>
+  <main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Diamonds and the deep Earth</p>
+      <h1>Explore Earth’s depths<br>through diamond inclusions</h1>
+      <p class="lede">Inclusions trapped inside diamonds hold clues to Earth’s deep interior. DIVE makes published
+        records of these inclusions easy to search.</p>
+      <p class="actions"><a class="btn primary" href="#browse">Browse the Archive</a>
+        <a class="btn" href="#about">About the Project</a></p>
+    </div>
+    <div class="glance">
+      <h2 class="eyebrow">Archive at a glance</h2>
+      <div id="glance"></div>
+    </div>
+  </section>
 
+  <section class="coverage">
+    <h2 class="eyebrow">Literature coverage</h2>
+    <div id="coverage"></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Find the data you need</h2>
+    <p class="sub">Start with a data category or build a view around your own question.</p>
+    <div class="cards">
+      <a class="card" href="#browse" data-go="diamonds"><h3>Diamonds</h3>
+        <p>Browse by locality, diamond type and paragenesis.</p><span>Browse diamonds →</span></a>
+      <a class="card" href="#browse" data-go="inclusions"><h3>Inclusion Chemistry</h3>
+        <p>Explore reported inclusions and their chemical measurements.</p><span>Browse chemistry →</span></a>
+      <a class="card" href="#browse" data-go="estimates"><h3>Pressure &amp; Temperature</h3>
+        <p>Compare formation estimates and the methods behind them.</p><span>Browse estimates →</span></a>
+      <a class="card tint" href="#browse" data-go="view"><h3>Build Your Own View</h3>
+        <p>Choose the fields you need and arrange the columns your way.</p><span>Build a view →</span></a>
+    </div>
+  </section>
+
+  <section id="browse">
+  <h2 class="sec">Browse data</h2>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="inclusions">Inclusions &amp; chemistry</button>
     <button role="tab" aria-selected="false" data-tab="estimates">Temperature &amp; pressure</button>
@@ -126,6 +210,21 @@
   <div class="count" id="count"></div>
   <div id="table"></div>
   <p class="legend" id="legend"></p>
+  </section>
+
+  <section id="about">
+  <h2 class="sec">About DIVE</h2>
+  <p class="sub">Mineral inclusions in diamonds, compiled from the scientific literature. Every value keeps the page and
+    table it came from. This is a work in progress, and more papers are being added.</p>
+  <details class="sources">
+    <summary id="sources-title">Sources</summary>
+    <ol id="sources"></ol>
+    <p class="cite-note">If you use these data, please cite the original papers above. Values are as printed in each source;
+      hover over a value or click a row to see exactly where it was printed. This site shows extracted values and citations
+      only, never the papers' text, figures or PDFs; read the papers at their DOI links.</p>
+  </details>
+  </section>
+  </main>
 </div>
 
 <dialog id="details"><div id="details-body"></div><form method="dialog"><button class="btn">Close</button></form></dialog>
@@ -398,12 +497,13 @@ async function main() {
   [meta, sources] = await Promise.all(["data/meta.json", "data/sources.json"].map(u => fetch(u).then(r => r.json())));
   const c = meta.counts;
   // physical diamonds: records linked as the same stone (approved links) count once
-  $("#stats").innerHTML = [[c.papers, c.papers === 1 ? "paper extracted" : "papers extracted"],
+  const fill = (id, cls, items) => $(id).innerHTML = items.map(([n, l]) =>
+    `<div class="${cls}"><b>${n.toLocaleString()}</b> <span>${l}</span></div>`).join("");
+  fill("#glance", "", [[c.inclusions, "inclusion reports"], [c.analysed, "with chemistry data"],
+    [c.values, "measured values"], [c.estimates, "pressure–temperature estimates"]]);
+  fill("#coverage", "cov", [[c.papers, c.papers === 1 ? "paper extracted" : "papers extracted"],
     [c.compilations, `compilation (${c.cited_papers} papers cited)`],
-    [c.inclusions.toLocaleString(), "inclusion reports"], [c.analysed.toLocaleString(), "with chemistry"],
-    [c.values.toLocaleString(), "measured values"], [c.estimates, "P–T estimates"],
-    [c.physical_diamonds, `diamonds in extracted papers (${c.diamonds} records)`]]
-    .map(([n, l]) => `<span class="stat"><b>${n}</b>${l}</span>`).join("");
+    [c.physical_diamonds, `diamonds in extracted papers (${c.diamonds} records)`]]);
   $("#sources-title").textContent = `Sources (${c.papers} papers, ${c.compilations} compilation)`;
   $("#sources").innerHTML = sources.map(s => `<li>${esc(s.citation)} ` +
     (s.doi ? `<a href="https://doi.org/${esc(s.doi)}" target="_blank" rel="noopener">doi:${esc(s.doi)}</a>` : "") +
@@ -420,6 +520,12 @@ async function main() {
   await switchTab("inclusions");
 }
 
+// Header links and cards: jump to the browser on the chosen tab; "view" opens the column chooser.
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]")?.dataset.go;
+  if (go === "view") { if ($("#colpanel").hidden) $("#cols-btn").click(); }
+  else if (go && go !== active) switchTab(go);
+});
 document.querySelector(".tabs").addEventListener("click", e => { const t = e.target.dataset.tab; if (t && t !== active) switchTab(t); });
 $("#search").addEventListener("input", applyFilters);
 $("#quick").addEventListener("change", e => {

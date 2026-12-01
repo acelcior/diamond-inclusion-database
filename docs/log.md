@@ -7,6 +7,16 @@ tags: [log]
 Newest first. One short entry per working session: what was done, what was decided,
 what's next. Related: [roadmap](roadmap.md)
 
+## 2026-12-01 — Website restyled to the DIVE front-page mockup
+- `site/index.html` now follows the user's "DIVE front page" slide: DIVE name, tagline and logo (`site/logo.png`),
+  green palette, Georgia headings, hero with "Archive at a glance", literature-coverage strip and four entry cards
+  above the existing data browser. Sources moved into an "About DIVE" section below the table.
+- All counts still come from `site/data/meta.json`; the numbers printed on the slide were not copied.
+- Not built: the mockup's "custom tab" (Build a View opens the existing column chooser) and browsing diamonds by
+  age (no age column exists, so the card does not mention it). Dark mode was dropped; the mockup is light only.
+- **Next:** user/professor to confirm the DIVE name for the README and docs, which still say "Global Diamond
+  Inclusion Database".
+
 ## 2026-11-17 — Zhao (2022), Fuxian No. 50 pipe, China
 - **Zhao (2022)**, Minerals 12, 844 (CC BY): Tables 2-5, 66 inclusions (42 olivine, 14 chromite, 6 garnet,
   4 orthopyroxene) in 36 diamonds, 726 values → [review page](../extracted/zhao-2022/README.md). All 66 printed
